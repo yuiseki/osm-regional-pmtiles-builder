@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Stand-in for curl: records its arguments and prints a canned response.
+printf '%s\n' "$@" > "$FAKE_CURL_ARGS"
+if [ -n "${FAKE_CURL_FAIL:-}" ]; then
+  echo "curl: (22) The requested URL returned error: 503" >&2
+  exit 22
+fi
+cat "$FAKE_CURL_RESPONSE"

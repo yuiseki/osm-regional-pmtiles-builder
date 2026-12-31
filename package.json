@@ -1,16 +1,14 @@
 {
   "name": "osm-regional-pmtiles-builder",
-  "version": "0.0.1",
-  "description": "",
-  "main": "index.js",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Create your own regional PMTiles with OpenStreetMap",
+  "license": "MIT",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
-  "author": "",
-  "license": "WTFPL",
   "dependencies": {
-    "@unvt/charites": "^2.1.1",
-    "http-server": "^14.1.1",
-    "osmtogeojson": "^3.0.0-beta.5"
+    "@unvt/charites": "^2.1.16",
+    "http-server": "^14.1.1"
   }
 }

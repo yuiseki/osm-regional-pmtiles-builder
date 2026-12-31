@@ -1,58 +1,57 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <title>Regional PMTiles Builder</title>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Regional PMTiles Builder</title>
     <link
       rel="stylesheet"
-      href="https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.css"
-      crossorigin="anonymous"
+      href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css"
     />
-    <script
-      src="https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.js"
-      crossorigin="anonymous"
-    ></script>
-    <script src="https://unpkg.com/pmtiles@2.10.0/dist/index.js"></script>
+    <script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"></script>
     <style>
       body {
         margin: 0;
       }
       #map {
-        height: 100%;
+        height: 100vh;
         width: 100%;
       }
     </style>
   </head>
   <body>
     <div id="map"></div>
-    <script type="text/javascript">
-      (async () => {
-        let map;
-        let protocol = new pmtiles.Protocol();
-        maplibregl.addProtocol("pmtiles", protocol.tile);
+    <script type="module">
+      import * as maplibregl from "https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs";
 
-        const p = new pmtiles.PMTiles("./region.pmtiles");
-        const header = await p.getHeader();
-        const zoom = header.maxZoom - 2;
-        const center = [header.centerLon, header.centerLat];
+      const { PMTiles, Protocol } = window.pmtiles;
+      const protocol = new Protocol();
+      maplibregl.addProtocol("pmtiles", protocol.tile);
 
-        map = new maplibregl.Map({
-          container: "map",
-          style: "./style.json",
-          center: center,
-          zoom: zoom,
-          hash: false,
-        });
+      const url = new URL("./region.pmtiles", location.href).href;
+      const archive = new PMTiles(url);
+      protocol.add(archive);
 
-        map.addControl(new maplibregl.NavigationControl(), "top-right");
-        map.addControl(
-          new maplibregl.AttributionControl({
-            compact: false,
-            customAttribution:
-              "Style © <a href='http://openmaptiles.org/'>OpenMapTiles</a> | " +
-              "Data © <a href='http://www.openstreetmap.org/copyright'>OpenStreetMap contributors</a>",
-          })
-        );
-      })();
+      const [header, style] = await Promise.all([
+        archive.getHeader(),
+        fetch("./style.json").then((res) => res.json()),
+      ]);
+      style.sources.openmaptiles.url = `pmtiles://${url}`;
+
+      const map = new maplibregl.Map({
+        container: "map",
+        style,
+        bounds: [header.minLon, header.minLat, header.maxLon, header.maxLat],
+        fitBoundsOptions: { padding: 20 },
+        attributionControl: {
+          compact: false,
+          customAttribution:
+            "Style © <a href='https://openmaptiles.org/'>OpenMapTiles</a> | " +
+            "Data © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap contributors</a>",
+        },
+      });
+      map.addControl(new maplibregl.NavigationControl(), "top-right");
+      window.map = map;
     </script>
   </body>
 </html>
